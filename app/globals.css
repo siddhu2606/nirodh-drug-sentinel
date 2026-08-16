@@ -1,0 +1,165 @@
+@import 'tailwindcss';
+@import 'tw-animate-css';
+
+@custom-variant dark (&:is(.dark *));
+
+@theme {
+  /* Tactical Material Design color tokens (SENTINEL EDGE) */
+  --color-background: #f7faf4;
+  --color-on-background: #191d19;
+  --color-surface: #f7faf4;
+  --color-surface-bright: #f7faf4;
+  --color-surface-dim: #d8dbd5;
+  --color-surface-variant: #e0e3de;
+  --color-surface-tint: #486457;
+  --color-surface-container-lowest: #ffffff;
+  --color-surface-container-low: #f1f5ef;
+  --color-surface-container: #ecefe9;
+  --color-surface-container-high: #e6e9e3;
+  --color-surface-container-highest: #e0e3de;
+  --color-inverse-surface: #2d312e;
+  --color-inverse-on-surface: #eff2ec;
+
+  --color-on-surface: #191d19;
+  --color-on-surface-variant: #424844;
+  --color-outline: #727974;
+  --color-outline-variant: #c2c8c3;
+
+  --color-primary: #334f42;
+  --color-on-primary: #ffffff;
+  --color-primary-container: #4a6759;
+  --color-on-primary-container: #c4e4d2;
+  --color-primary-fixed: #caead8;
+  --color-primary-fixed-dim: #aecebd;
+  --color-on-primary-fixed: #032016;
+  --color-on-primary-fixed-variant: #304d40;
+  --color-inverse-primary: #aecebd;
+
+  --color-secondary: #4e6073;
+  --color-on-secondary: #ffffff;
+  --color-secondary-container: #cfe2f9;
+  --color-on-secondary-container: #526478;
+  --color-secondary-fixed: #d1e4fb;
+  --color-secondary-fixed-dim: #b5c8df;
+  --color-on-secondary-fixed: #091d2e;
+  --color-on-secondary-fixed-variant: #36485b;
+
+  --color-tertiary: #664021;
+  --color-on-tertiary: #ffffff;
+  --color-tertiary-container: #825836;
+  --color-on-tertiary-container: #ffd4b6;
+  --color-tertiary-fixed: #ffdcc4;
+  --color-tertiary-fixed-dim: #f2bb93;
+  --color-on-tertiary-fixed: #2f1500;
+  --color-on-tertiary-fixed-variant: #643e1f;
+
+  --color-error: #ba1a1a;
+  --color-on-error: #ffffff;
+  --color-error-container: #ffdad6;
+  --color-on-error-container: #93000a;
+
+  /* Chart tokens */
+  --color-chart-1: #334f42;
+  --color-chart-2: #4a6759;
+  --color-chart-3: #664021;
+  --color-chart-4: #825836;
+  --color-chart-5: #4e6073;
+
+  /* Fonts */
+  --font-body-lg: var(--font-inter), 'Inter', sans-serif;
+  --font-body-sm: var(--font-inter), 'Inter', sans-serif;
+  --font-title-md: var(--font-inter), 'Inter', sans-serif;
+  --font-headline-lg: var(--font-hanken), 'Hanken Grotesk', sans-serif;
+  --font-headline-lg-mobile: var(--font-hanken), 'Hanken Grotesk', sans-serif;
+  --font-display-lg: var(--font-hanken), 'Hanken Grotesk', sans-serif;
+  --font-code-snippet: var(--font-mono), 'JetBrains Mono', monospace;
+  --font-label-caps: var(--font-mono), 'JetBrains Mono', monospace;
+
+  /* Font sizes */
+  --text-body-lg: 16px;
+  --text-body-lg--line-height: 24px;
+  --text-body-lg--font-weight: 400;
+  --text-body-sm: 14px;
+  --text-body-sm--line-height: 20px;
+  --text-body-sm--font-weight: 400;
+  --text-title-md: 20px;
+  --text-title-md--line-height: 28px;
+  --text-title-md--font-weight: 600;
+  --text-headline-lg-mobile: 24px;
+  --text-headline-lg-mobile--line-height: 32px;
+  --text-headline-lg-mobile--font-weight: 700;
+  --text-headline-lg: 32px;
+  --text-headline-lg--line-height: 40px;
+  --text-headline-lg--font-weight: 700;
+  --text-display-lg: 48px;
+  --text-display-lg--line-height: 56px;
+  --text-display-lg--letter-spacing: -0.02em;
+  --text-display-lg--font-weight: 800;
+  --text-code-snippet: 13px;
+  --text-code-snippet--line-height: 18px;
+  --text-code-snippet--font-weight: 400;
+  --text-label-caps: 12px;
+  --text-label-caps--line-height: 16px;
+  --text-label-caps--letter-spacing: 0.05em;
+  --text-label-caps--font-weight: 500;
+
+  /* Spacing */
+  --spacing-gutter: 24px;
+  --spacing-margin-desktop: 40px;
+  --spacing-margin-mobile: 16px;
+  --spacing-container-max: 1280px;
+
+  /* Radius */
+  --radius: 0.125rem;
+  --radius-lg: 0.25rem;
+  --radius-xl: 0.5rem;
+  --radius-full: 0.75rem;
+}
+
+:root {
+  color-scheme: light;
+}
+
+html {
+  background-color: var(--color-background);
+}
+
+@layer base {
+  * {
+    @apply border-outline-variant;
+  }
+  body {
+    @apply bg-background text-on-surface;
+  }
+
+  /* Data grid backdrop used on surveillance surfaces */
+  .bg-data-grid {
+    background-image: radial-gradient(#c2c8c3 1px, transparent 1px);
+    background-size: 20px 20px;
+  }
+  .bg-tactical-grid {
+    background-image:
+      linear-gradient(to right, rgba(114, 121, 116, 0.1) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(114, 121, 116, 0.1) 1px, transparent 1px);
+    background-size: 24px 24px;
+  }
+  .tactical-border {
+    border: 1px solid var(--color-outline);
+    box-shadow: 2px 2px 0px 0px rgba(114, 121, 116, 0.2);
+  }
+
+  ::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+  }
+  ::-webkit-scrollbar-track {
+    background: #f1f5ef;
+  }
+  ::-webkit-scrollbar-thumb {
+    background: #c2c8c3;
+    border-radius: 4px;
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    background: #727974;
+  }
+}

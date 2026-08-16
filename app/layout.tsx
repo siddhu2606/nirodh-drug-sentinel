@@ -1,0 +1,55 @@
+import { Analytics } from '@vercel/analytics/next'
+import type { Metadata, Viewport } from 'next'
+import { Inter, Hanken_Grotesk, JetBrains_Mono } from 'next/font/google'
+import { SentinelProvider } from '@/components/sentinel-provider'
+import { DashboardShell } from '@/components/dashboard-shell'
+import './globals.css'
+
+const inter = Inter({
+  subsets: ['latin'],
+  variable: '--font-inter',
+})
+
+const hanken = Hanken_Grotesk({
+  subsets: ['latin'],
+  weight: ['400', '700', '800'],
+  variable: '--font-hanken',
+})
+
+const jetbrains = JetBrains_Mono({
+  subsets: ['latin'],
+  weight: ['400', '500'],
+  variable: '--font-mono',
+})
+
+export const metadata: Metadata = {
+  title: 'NIRODH: DRUG SENTINEL — Command Console',
+  description:
+    'Operational intelligence command console for drug-threat monitoring, live CCTV review, and analyst-led response.',
+  generator: 'v0.app',
+}
+
+export const viewport: Viewport = {
+  colorScheme: 'light',
+  themeColor: '#334f42',
+}
+
+export default function RootLayout({
+  children,
+}: Readonly<{
+  children: React.ReactNode
+}>) {
+  return (
+    <html
+      lang="en"
+      className={`${inter.variable} ${hanken.variable} ${jetbrains.variable} bg-background`}
+    >
+      <body className="font-body-lg text-body-lg antialiased">
+        <SentinelProvider>
+          <DashboardShell>{children}</DashboardShell>
+        </SentinelProvider>
+        {process.env.NODE_ENV === 'production' && <Analytics />}
+      </body>
+    </html>
+  )
+}
