@@ -4,7 +4,23 @@ A public-safety intelligence platform prototype with two workspaces — a **Citi
 
 > ⚠️ **Demo project.** Authentication is a mock KYC flow, and data stores (reports, KYC records, CCTV frames, push subscriptions) are in-memory — they reset whenever the server restarts. See [Known limitations](#known-limitations) before using this beyond a demo.
 
-**Live demo (GitHub Pages):** https://siddhu2606.github.io/nirodh-drug-sentinel/
+## Live links
+
+| What | Link |
+|---|---|
+| **Main app** (Render, US West, full server) | https://nirodh-drug-sentinel.onrender.com |
+| **Phone CCTV camera** (open on the phone) | https://nirodh-drug-sentinel.onrender.com/cctv-camera |
+| Server health | https://nirodh-drug-sentinel.onrender.com/api/health |
+| Backup: laptop server via Cloudflare tunnel | run `.\scripts\expo-backup.ps1`, it prints its links |
+| Backup: static single-device demo (GitHub Pages) | https://siddhu2606.github.io/nirodh-drug-sentinel/ |
+
+**Expo checklist**
+
+- About 15 minutes before opening, visit the main link and `/api/health`. The free Render plan sleeps after 15 minutes without traffic and takes about a minute to wake. The open officer console keeps it awake (it polls every few seconds), and `.github/workflows/keep-awake.yml` pings it every 10 minutes.
+- Officer console: `/sign-in` → **Use demo** → **Continue to KYC** → **Use demo** → upload any photo → **Verify**.
+- Phone camera: open `/cctv-camera` on the phone and allow the camera. On the laptop open **Live CCTV** and choose **PHONE CAM · LIVE (AI)** in the camera menu. Keep the phone screen on (the page asks the phone to stay awake).
+- Data lives in server memory on the free plan: a redeploy or restart clears reports. Don't push to `main` during the demo, because every push redeploys.
+- If the AI check says "AI authenticity check unavailable", `/api/health` shows the reason under `lastGeminiError`. Gemini rejects requests from Render's Singapore region, which is why this service runs in Oregon.
 
 The GitHub Pages build is fully static: there is no server, so `lib/static-backend.ts` answers the app's `/api/*` calls inside the browser. Reports, review status and CCTV frames are kept in the browser's IndexedDB, so they are shared between tabs on the same device but not across devices. The Gemini AI check is replaced by the basic heuristic check, the live CCTV view can use the viewing device's own camera, and broadcasts appear as notifications on the same device only. Run the app with `npm run dev` for the full server version.
 
