@@ -1,7 +1,8 @@
 'use client'
 
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { ScanLine, Video, VideoOff } from 'lucide-react'
+import { Camera, ScanLine, Video, VideoOff, X } from 'lucide-react'
+import { IS_STATIC_EXPORT } from '@/lib/utils'
 
 type Box = { x: number; y: number; width: number; height: number; score: number }
 type FeedStatus = 'connecting' | 'live' | 'no-signal'
@@ -24,6 +25,52 @@ export function LivePhoneFeed({ onFacesChange, onDetectorStatus }: Props) {
   const [renderSize, setRenderSize] = useState({ width: 0, height: 0 })
   const [detectorReady, setDetectorReady] = useState(false)
   const [detectorError, setDetectorError] = useState<string | null>(null)
+  // Optional: read frames from this device's own camera instead of the phone stream.
+  const localVideoRef = useRef<HTMLVideoElement | null>(null)
+  const localStreamRef = useRef<MediaStream | null>(null)
+  const [localCam, setLocalCam] = useState(false)
+  const [localCamError, setLocalCamError] = useState<string | null>(null)
+
+  const stopLocalCam = useCallback(() => {
+    localStreamRef.current?.getTracks().forEach((track) => track.stop())
+    localStreamRef.current = null
+    localVideoRef.current = null
+    setLocalCam(false)
+  }, [])
+
+  const startLocalCam = useCallback(async () => {
+    setLocalCamError(null)
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({ video: true, audio: false })
+      const video = document.createElement('video')
+      video.muted = true
+      video.playsInline = true
+      video.srcObject = stream
+      await video.play()
+      localStreamRef.current = stream
+      localVideoRef.current = video
+      setLocalCam(true)
+    } catch (err) {
+      console.error('Local camera failed', err)
+      setLocalCamError('Camera access denied or unavailable. Allow camera permission and try again.')
+    }
+  }, [])
+
+  useEffect(() => stopLocalCam, [stopLocalCam])
+
+  const readFrame = useCallback(async (): Promise<Blob | null> => {
+    const video = localVideoRef.current
+    if (video) {
+      if (!video.videoWidth) return null
+      const canvas = document.createElement('canvas')
+      canvas.width = video.videoWidth
+      canvas.height = video.videoHeight
+      canvas.getContext('2d')?.drawImage(video, 0, 0, canvas.width, canvas.height)
+      return new Promise((resolve) => canvas.toBlob(resolve, 'image/jpeg', 0.8))
+    }
+    const res = await fetch('/api/cctv/frame?cameraId=phone-1', { cache: 'no-store' })
+    return res.ok ? res.blob() : null
+  }, [])
 
   useEffect(() => {
     let cancelled = false
@@ -74,14 +121,15 @@ export function LivePhoneFeed({ onFacesChange, onDetectorStatus }: Props) {
 
   const poll = useCallback(async () => {
     try {
-      const res = await fetch('/api/cctv/frame?cameraId=phone-1', { cache: 'no-store' })
-      if (!res.ok) {
-        setStatus('no-signal')
-        setBoxes([])
-        onFacesChange(0)
+      const blob = await readFrame()
+      if (!blob) {
+        if (!localVideoRef.current) {
+          setStatus('no-signal')
+          setBoxes([])
+          onFacesChange(0)
+        }
         return
       }
-      const blob = await res.blob()
       const url = URL.createObjectURL(blob)
       const img = imgRef.current
       if (!img) {
@@ -116,7 +164,7 @@ export function LivePhoneFeed({ onFacesChange, onDetectorStatus }: Props) {
     } catch {
       setStatus('no-signal')
     }
-  }, [onFacesChange])
+  }, [onFacesChange, readFrame])
 
   useEffect(() => {
     poll()
@@ -125,7 +173,7 @@ export function LivePhoneFeed({ onFacesChange, onDetectorStatus }: Props) {
   }, [poll])
 
   return (
-    <div className="relative h-full w-full overflow-hidden rounded bg-[#0d1512]">
+    <div className="relative h-full min-h-[430px] w-full overflow-hidden rounded bg-[#0d1512]">
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img ref={imgRef} alt="" className="block w-full" style={{ opacity: status === 'live' ? 1 : 0 }} />
 
@@ -139,12 +187,34 @@ export function LivePhoneFeed({ onFacesChange, onDetectorStatus }: Props) {
           ) : (
             <>
               <VideoOff className="h-8 w-8 text-error" aria-hidden />
-              <p className="max-w-56 text-xs text-inverse-on-surface/60">
-                No signal. Open <span className="font-mono text-primary">/cctv-camera</span> on your phone to start streaming.
+              <p className="max-w-64 text-xs text-inverse-on-surface/60">
+                {IS_STATIC_EXPORT ? (
+                  <>No signal. Use this device&apos;s camera, or open <span className="font-mono text-primary">/cctv-camera</span> in another tab of this browser.</>
+                ) : (
+                  <>No signal. Open <span className="font-mono text-primary">/cctv-camera</span> on your phone to start streaming.</>
+                )}
               </p>
             </>
           )}
+          <button
+            type="button"
+            onClick={startLocalCam}
+            className="mt-1 flex items-center gap-2 rounded bg-primary px-3 py-1.5 font-label-caps text-[11px] text-on-primary hover:bg-primary/90"
+          >
+            <Camera className="h-3.5 w-3.5" aria-hidden /> USE THIS DEVICE&apos;S CAMERA
+          </button>
+          {localCamError && <p className="max-w-64 text-[11px] text-error">{localCamError}</p>}
         </div>
+      )}
+
+      {localCam && (
+        <button
+          type="button"
+          onClick={stopLocalCam}
+          className="absolute right-2 top-2 z-10 flex items-center gap-1 rounded bg-inverse-surface/75 px-2 py-1 font-code-snippet text-[10px] text-inverse-on-surface hover:bg-inverse-surface"
+        >
+          <X className="h-3 w-3" aria-hidden /> LOCAL CAMERA · STOP
+        </button>
       )}
 
       {status === 'live' && (

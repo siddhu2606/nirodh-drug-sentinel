@@ -4,6 +4,10 @@ A public-safety intelligence platform prototype with two workspaces — a **Citi
 
 > ⚠️ **Demo project.** Authentication is a mock KYC flow, and data stores (reports, KYC records, CCTV frames, push subscriptions) are in-memory — they reset whenever the server restarts. See [Known limitations](#known-limitations) before using this beyond a demo.
 
+**Live demo (GitHub Pages):** https://siddhu2606.github.io/nirodh-drug-sentinel/
+
+The GitHub Pages build is fully static: there is no server, so `lib/static-backend.ts` answers the app's `/api/*` calls inside the browser. Reports, review status and CCTV frames are kept in the browser's IndexedDB, so they are shared between tabs on the same device but not across devices. The Gemini AI check is replaced by the basic heuristic check, the live CCTV view can use the viewing device's own camera, and broadcasts appear as notifications on the same device only. Run the app with `npm run dev` for the full server version.
+
 ---
 
 ## Table of contents

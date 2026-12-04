@@ -1,6 +1,7 @@
 'use client'
 
 import { useState } from 'react'
+import Link from 'next/link'
 import {
   AlertTriangle,
   ArrowRight,
@@ -100,7 +101,7 @@ export default function CitizenPage() {
       <header className="border-b border-outline-variant bg-surface px-6 py-5 md:px-10">
         <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4">
           <div className="flex items-center gap-3"><ShieldCheck className="h-6 w-6 text-primary" aria-hidden /><div><p className="font-label-caps text-label-caps text-primary">NIRODH: DRUG SENTINEL</p><p className="text-sm text-on-surface-variant">Citizen safety desk</p></div></div>
-          <a href="/sign-in" className="font-label-caps text-label-caps text-primary hover:underline">Officer console <ArrowRight className="ml-1 inline h-4 w-4" aria-hidden /></a>
+          <Link href="/sign-in" className="font-label-caps text-label-caps text-primary hover:underline">Officer console <ArrowRight className="ml-1 inline h-4 w-4" aria-hidden /></Link>
         </div>
       </header>
 

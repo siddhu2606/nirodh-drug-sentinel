@@ -10,6 +10,8 @@ import {
   useState,
 } from 'react'
 import { eventPool, seedEventLog, type EventLogItem } from '@/lib/data'
+// Answers /api/* in the browser for the static GitHub Pages build (no-op otherwise).
+import '@/lib/static-backend'
 import type { CitizenReport } from '@/lib/reports-store'
 
 type SentinelContextValue = {

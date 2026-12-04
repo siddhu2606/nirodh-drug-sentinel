@@ -6,9 +6,10 @@ import { Sidebar } from '@/components/sidebar'
 import { TopNav } from '@/components/top-nav'
 import { EmergencyBroadcast } from '@/components/emergency-broadcast'
 import { useSession } from '@/lib/auth-client'
+import { trimSlash } from '@/lib/utils'
 
 export function DashboardShell({ children }: { children: React.ReactNode }) {
-  const pathname = usePathname()
+  const pathname = trimSlash(usePathname())
   const router = useRouter()
   const { data: session, isPending } = useSession()
   const [demoOfficer, setDemoOfficer] = useState<string | null>(null)

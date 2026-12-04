@@ -3,6 +3,7 @@ import type { Metadata, Viewport } from 'next'
 import { Inter, Hanken_Grotesk, JetBrains_Mono } from 'next/font/google'
 import { SentinelProvider } from '@/components/sentinel-provider'
 import { DashboardShell } from '@/components/dashboard-shell'
+import { IS_STATIC_EXPORT, asset } from '@/lib/utils'
 import './globals.css'
 
 const inter = Inter({
@@ -27,6 +28,14 @@ export const metadata: Metadata = {
   description:
     'Operational intelligence command console for drug-threat monitoring, live CCTV review, and analyst-led response.',
   generator: 'v0.app',
+  icons: {
+    icon: [
+      { url: asset('/icon-light-32x32.png'), media: '(prefers-color-scheme: light)' },
+      { url: asset('/icon-dark-32x32.png'), media: '(prefers-color-scheme: dark)' },
+      { url: asset('/icon.svg'), type: 'image/svg+xml' },
+    ],
+    apple: asset('/apple-icon.png'),
+  },
 }
 
 export const viewport: Viewport = {
@@ -48,7 +57,7 @@ export default function RootLayout({
         <SentinelProvider>
           <DashboardShell>{children}</DashboardShell>
         </SentinelProvider>
-        {process.env.NODE_ENV === 'production' && <Analytics />}
+        {process.env.NODE_ENV === 'production' && !IS_STATIC_EXPORT && <Analytics />}
       </body>
     </html>
   )

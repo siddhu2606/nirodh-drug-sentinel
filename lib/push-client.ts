@@ -1,3 +1,8 @@
+import { IS_STATIC_EXPORT, asset } from '@/lib/utils'
+import { LOCAL_ALERTS_KEY } from '@/lib/static-backend'
+
+const SW_PATH = asset('/sw.js')
+
 export function urlBase64ToUint8Array(base64String: string) {
   const padding = '='.repeat((4 - (base64String.length % 4)) % 4)
   const base64 = (base64String + padding).replace(/-/g, '+').replace(/_/g, '/')
@@ -6,8 +11,16 @@ export function urlBase64ToUint8Array(base64String: string) {
 }
 
 export async function subscribeToPush() {
-  const registration = await navigator.serviceWorker.register('/sw.js')
+  const registration = await navigator.serviceWorker.register(SW_PATH)
   await navigator.serviceWorker.ready
+
+  // Static build: no push server, so alerts are shown on this device only.
+  if (IS_STATIC_EXPORT) {
+    const permission = await Notification.requestPermission()
+    if (permission !== 'granted') throw new Error(`Notification permission ${permission}`)
+    localStorage.setItem(LOCAL_ALERTS_KEY, '1')
+    return null
+  }
 
   const existing = await registration.pushManager.getSubscription()
   if (existing) return existing
@@ -35,7 +48,12 @@ export async function subscribeToPush() {
 }
 
 export async function unsubscribeFromPush() {
-  const registration = await navigator.serviceWorker.getRegistration('/sw.js')
+  if (IS_STATIC_EXPORT) {
+    localStorage.removeItem(LOCAL_ALERTS_KEY)
+    return
+  }
+
+  const registration = await navigator.serviceWorker.getRegistration(SW_PATH)
   const subscription = await registration?.pushManager.getSubscription()
   if (!subscription) return
 
@@ -48,14 +66,15 @@ export async function unsubscribeFromPush() {
 }
 
 export async function getPushSubscriptionState() {
-  if (
-    typeof window === 'undefined' ||
-    !('serviceWorker' in navigator) ||
-    !('PushManager' in window)
-  ) {
+  if (typeof window === 'undefined' || !('serviceWorker' in navigator) || !('Notification' in window)) {
     return 'unsupported' as const
   }
-  const registration = await navigator.serviceWorker.getRegistration('/sw.js')
+  if (IS_STATIC_EXPORT) {
+    const enabled = localStorage.getItem(LOCAL_ALERTS_KEY) === '1' && Notification.permission === 'granted'
+    return enabled ? ('subscribed' as const) : ('idle' as const)
+  }
+  if (!('PushManager' in window)) return 'unsupported' as const
+  const registration = await navigator.serviceWorker.getRegistration(SW_PATH)
   const subscription = await registration?.pushManager.getSubscription()
   return subscription ? ('subscribed' as const) : ('idle' as const)
 }

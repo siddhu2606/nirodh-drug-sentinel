@@ -28,6 +28,7 @@ import {
   type AlertStatus,
 } from '@/lib/data'
 import { useSentinel } from '@/components/sentinel-provider'
+import { asset } from '@/lib/utils'
 
 const statusIcon: Record<AlertStatus, typeof ShieldAlert> = {
   URGENT: ShieldAlert,
@@ -296,7 +297,7 @@ function AlertsInner() {
               {/* Mini-map */}
               <div className="h-32 rounded border border-outline-variant relative overflow-hidden flex items-center justify-center">
                 <Image
-                  src="/images/tactical-map.png"
+                  src={asset('/images/tactical-map.png')}
                   alt={`Location context for ${selected.title}`}
                   fill
                   className="object-cover opacity-60"

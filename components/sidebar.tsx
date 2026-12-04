@@ -16,7 +16,7 @@ import {
   Inbox,
   X,
 } from 'lucide-react'
-import { cn } from '@/lib/utils'
+import { cn, trimSlash } from '@/lib/utils'
 import { useSentinel } from '@/components/sentinel-provider'
 import { signOut } from '@/lib/auth-client'
 
@@ -36,7 +36,7 @@ const secondary = [
 ]
 
 function NavContent() {
-  const pathname = usePathname()
+  const pathname = trimSlash(usePathname())
   const router = useRouter()
   const { setBroadcastOpen, setMobileNavOpen, newCitizenReports } = useSentinel()
 

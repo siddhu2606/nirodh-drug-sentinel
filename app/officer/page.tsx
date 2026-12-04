@@ -16,6 +16,7 @@ import {
 } from 'lucide-react'
 import { useSentinel } from '@/components/sentinel-provider'
 import { alerts, systemHealth, riskStyles } from '@/lib/data'
+import { asset } from '@/lib/utils'
 
 const healthTone: Record<string, string> = {
   primary: 'bg-primary',
@@ -178,7 +179,7 @@ export default function OverviewPage() {
               </div>
               <div className="flex-1 rounded border border-outline-variant relative overflow-hidden min-h-[200px]">
                 <Image
-                  src="/images/tactical-map.png"
+                  src={asset('/images/tactical-map.png')}
                   alt="Predictive risk heatmap of Sector 4"
                   fill
                   className="object-cover"

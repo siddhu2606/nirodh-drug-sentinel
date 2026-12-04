@@ -1,3 +1,7 @@
+// Base path of the deployment ('' on a server, '/repo-name' on GitHub Pages).
+const BASE = new URL(self.registration.scope).pathname.replace(/\/$/, '')
+const withBase = (path) => (path.startsWith('/') && !path.startsWith(BASE + '/') ? BASE + path : path)
+
 self.addEventListener('push', (event) => {
   let data = { title: 'NIRODH ALERT', body: 'Emergency dispatch received.' }
   if (event.data) {
@@ -11,20 +15,20 @@ self.addEventListener('push', (event) => {
   event.waitUntil(
     self.registration.showNotification(data.title, {
       body: data.body,
-      icon: '/icon-dark-32x32.png',
-      badge: '/icon-dark-32x32.png',
+      icon: withBase('/icon-dark-32x32.png'),
+      badge: withBase('/icon-dark-32x32.png'),
       vibrate: [200, 100, 200, 100, 200],
       requireInteraction: true,
       tag: 'nirodh-dispatch',
       renotify: true,
-      data: { url: data.url || '/alerts' },
+      data: { url: withBase(data.url || '/alerts') },
     }),
   )
 })
 
 self.addEventListener('notificationclick', (event) => {
   event.notification.close()
-  const url = event.notification.data?.url || '/'
+  const url = withBase(event.notification.data?.url || '/')
   event.waitUntil(
     self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then((clientsArr) => {
       const existing = clientsArr.find((c) => c.url.includes(self.location.origin))
