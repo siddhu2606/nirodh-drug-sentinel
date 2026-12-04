@@ -1,9 +1,10 @@
 import { readFile } from 'fs/promises'
 import path from 'path'
+import { UPLOAD_ROOT } from '@/lib/persist'
 
-// `next start` only serves files that were in /public at build time, so files
-// uploaded at runtime (citizen evidence, officer KYC photos) are served here.
-const UPLOAD_ROOT = path.join(process.cwd(), 'public', 'uploads')
+// Files uploaded at runtime (citizen evidence, officer KYC photos) are served
+// here: `next start` only serves files that were in /public at build time, and
+// in production they live on the data volume (see lib/persist.ts).
 
 const MIME_TYPES: Record<string, string> = {
   '.jpg': 'image/jpeg',

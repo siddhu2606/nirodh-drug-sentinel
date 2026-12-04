@@ -2,11 +2,12 @@ import { randomUUID } from 'crypto'
 import { mkdir, writeFile } from 'fs/promises'
 import path from 'path'
 import { NextResponse } from 'next/server'
+import { UPLOAD_ROOT } from '@/lib/persist'
 import { addOfficerKyc, type OfficerKyc } from '@/lib/officer-kyc-store'
 
 const BADGE_PATTERN = /^[A-Z]{2,5}-\d{3,6}$/
 const MAX_FILE_BYTES = 10 * 1024 * 1024
-const UPLOAD_DIR = path.join(process.cwd(), 'public', 'uploads', 'kyc')
+const UPLOAD_DIR = path.join(UPLOAD_ROOT, 'kyc')
 
 export async function POST(request: Request) {
   const form = await request.formData()

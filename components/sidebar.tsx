@@ -42,7 +42,7 @@ function NavContent() {
 
   async function handleLogout() {
     document.cookie = 'nirodh-demo-officer=; path=/; max-age=0; samesite=lax'
-    await signOut()
+    await signOut().catch(() => {})
     setMobileNavOpen(false)
     router.replace('/sign-in')
     router.refresh()

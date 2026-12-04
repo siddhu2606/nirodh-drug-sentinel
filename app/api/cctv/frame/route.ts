@@ -2,6 +2,9 @@ import { NextResponse } from 'next/server'
 import { getFrame, setFrame } from '@/lib/cctv-store'
 
 const DEFAULT_CAMERA = 'phone-1'
+// A phone that stopped sending (locked screen, lost signal) shows "No signal"
+// instead of a frozen last frame.
+const STALE_AFTER_MS = 6000
 
 export async function POST(request: Request) {
   const form = await request.formData()
@@ -23,8 +26,9 @@ export async function GET(request: Request) {
   const cameraId = url.searchParams.get('cameraId') ?? DEFAULT_CAMERA
   const frame = getFrame(cameraId)
 
-  if (!frame) {
-    return NextResponse.json({ error: 'No frame yet' }, { status: 404 })
+  if (!frame || Date.now() - frame.updatedAt > STALE_AFTER_MS) {
+    // 204: no live frame right now (the console shows "No signal").
+    return new NextResponse(null, { status: 204, headers: { 'cache-control': 'no-store' } })
   }
 
   return new NextResponse(new Uint8Array(frame.buffer), {

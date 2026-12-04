@@ -1,0 +1,14 @@
+node_modules
+.next
+out
+.git
+.github
+.claude
+.env*
+tsconfig.tsbuildinfo
+public/mediapipe/wasm
+public/uploads/*
+!public/uploads/.gitkeep
+!public/uploads/kyc
+public/uploads/kyc/*
+!public/uploads/kyc/.gitkeep

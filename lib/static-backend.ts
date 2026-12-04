@@ -145,7 +145,7 @@ async function postFrame(request: Request) {
 async function getFrame(url: URL) {
   const cameraId = url.searchParams.get('cameraId') ?? 'phone-1'
   const frame = await tx<StoredFrame | undefined>(FRAMES, 'readonly', (s) => s.get(cameraId))
-  if (!frame || Date.now() - frame.updatedAt > FRAME_STALE_MS) return json({ error: 'No frame yet' }, 404)
+  if (!frame || Date.now() - frame.updatedAt > FRAME_STALE_MS) return new Response(null, { status: 204 })
   return new Response(frame.blob, { headers: { 'content-type': frame.blob.type || 'image/jpeg' } })
 }
 

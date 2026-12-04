@@ -24,3 +24,9 @@ public/uploads/*
 !public/uploads/kyc
 public/uploads/kyc/*
 !public/uploads/kyc/.gitkeep
+
+# Copied from node_modules at build time (scripts/copy-mediapipe.mjs)
+public/mediapipe/wasm/
+
+# Local data for scripts/expo-backup.ps1
+.data/

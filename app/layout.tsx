@@ -3,7 +3,7 @@ import type { Metadata, Viewport } from 'next'
 import { Inter, Hanken_Grotesk, JetBrains_Mono } from 'next/font/google'
 import { SentinelProvider } from '@/components/sentinel-provider'
 import { DashboardShell } from '@/components/dashboard-shell'
-import { IS_STATIC_EXPORT, asset } from '@/lib/utils'
+import { asset } from '@/lib/utils'
 import './globals.css'
 
 const inter = Inter({
@@ -57,7 +57,7 @@ export default function RootLayout({
         <SentinelProvider>
           <DashboardShell>{children}</DashboardShell>
         </SentinelProvider>
-        {process.env.NODE_ENV === 'production' && !IS_STATIC_EXPORT && <Analytics />}
+        {process.env.VERCEL && <Analytics />}
       </body>
     </html>
   )

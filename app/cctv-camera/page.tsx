@@ -5,6 +5,9 @@ import { RefreshCcw, ShieldCheck, Video, VideoOff } from 'lucide-react'
 
 const CAMERA_ID = 'phone-1'
 const SEND_INTERVAL_MS = 500
+// Downscale before upload so frames stay small (~30-50 KB) on mobile data.
+const MAX_FRAME_WIDTH = 640
+const JPEG_QUALITY = 0.65
 
 export default function CctvCameraPage() {
   const videoRef = useRef<HTMLVideoElement>(null)
@@ -14,6 +17,8 @@ export default function CctvCameraPage() {
   const [status, setStatus] = useState<'starting' | 'live' | 'error'>('starting')
   const [error, setError] = useState<string | null>(null)
   const [sentCount, setSentCount] = useState(0)
+  const [link, setLink] = useState<'ok' | 'retrying'>('ok')
+  const [restartKey, setRestartKey] = useState(0)
 
   const stopStream = useCallback(() => {
     streamRef.current?.getTracks().forEach((track) => track.stop())
@@ -36,12 +41,16 @@ export default function CctvCameraPage() {
           return
         }
         streamRef.current = stream
+        stream.getVideoTracks().forEach((track) =>
+          track.addEventListener('ended', () => setRestartKey((key) => key + 1)),
+        )
         if (videoRef.current) {
           videoRef.current.srcObject = stream
           await videoRef.current.play()
         }
         setStatus('live')
-      } catch {
+      } catch (err) {
+        console.error('Camera start failed', err)
         if (!cancelled) {
           setStatus('error')
           setError('Camera access denied or unavailable. Allow camera permission and reload.')
@@ -53,7 +62,33 @@ export default function CctvCameraPage() {
       cancelled = true
       stopStream()
     }
-  }, [facing, stopStream])
+  }, [facing, restartKey, stopStream])
+
+  // Keep the phone screen awake while streaming; re-acquire after the page
+  // becomes visible again, and restart the camera if the browser stopped it.
+  useEffect(() => {
+    if (status !== 'live') return
+    let lock: WakeLockSentinel | null = null
+    async function acquire() {
+      try {
+        lock = (await navigator.wakeLock?.request('screen')) ?? null
+      } catch {
+        // not supported or not allowed; streaming still works while the screen is on
+      }
+    }
+    function onVisible() {
+      if (document.visibilityState !== 'visible') return
+      acquire()
+      const track = streamRef.current?.getVideoTracks()[0]
+      if (!track || track.readyState === 'ended') setRestartKey((key) => key + 1)
+    }
+    acquire()
+    document.addEventListener('visibilitychange', onVisible)
+    return () => {
+      document.removeEventListener('visibilitychange', onVisible)
+      lock?.release().catch(() => {})
+    }
+  }, [status])
 
   useEffect(() => {
     if (status !== 'live') return
@@ -63,23 +98,46 @@ export default function CctvCameraPage() {
     const ctx = canvas.getContext('2d')
     if (!ctx) return
 
+    // Only one upload at a time: on a slow link frames are skipped instead of
+    // queueing up, so the console always shows the latest picture.
+    let inFlight = false
+    let failures = 0
     const timer = setInterval(() => {
-      if (!video.videoWidth) return
-      canvas.width = video.videoWidth
-      canvas.height = video.videoHeight
+      if (inFlight || !video.videoWidth) return
+      const scale = Math.min(1, MAX_FRAME_WIDTH / video.videoWidth)
+      canvas.width = Math.round(video.videoWidth * scale)
+      canvas.height = Math.round(video.videoHeight * scale)
       ctx.drawImage(video, 0, 0, canvas.width, canvas.height)
+      inFlight = true
       canvas.toBlob(
         (blob) => {
-          if (!blob) return
+          if (!blob) {
+            inFlight = false
+            return
+          }
           const form = new FormData()
           form.append('cameraId', CAMERA_ID)
           form.append('frame', blob, 'frame.jpg')
-          fetch('/api/cctv/frame', { method: 'POST', body: form })
-            .then(() => setSentCount((count) => count + 1))
-            .catch(() => {})
+          const controller = new AbortController()
+          const timeout = setTimeout(() => controller.abort(), 8000)
+          fetch('/api/cctv/frame', { method: 'POST', body: form, signal: controller.signal })
+            .then((res) => {
+              if (!res.ok) throw new Error(`HTTP ${res.status}`)
+              failures = 0
+              setLink('ok')
+              setSentCount((count) => count + 1)
+            })
+            .catch(() => {
+              failures += 1
+              if (failures >= 2) setLink('retrying')
+            })
+            .finally(() => {
+              clearTimeout(timeout)
+              inFlight = false
+            })
         },
         'image/jpeg',
-        0.7,
+        JPEG_QUALITY,
       )
     }, SEND_INTERVAL_MS)
 
@@ -119,7 +177,11 @@ export default function CctvCameraPage() {
 
       <div className="absolute inset-x-0 bottom-0 flex items-center justify-between gap-3 bg-gradient-to-t from-black/80 to-transparent p-6">
         <p className="text-xs text-white/60">
-          {status === 'live' ? `Streaming to command console · ${sentCount} frames sent` : 'Not streaming'}
+          {status !== 'live'
+            ? 'Not streaming'
+            : link === 'retrying'
+              ? 'Connection weak — reconnecting…'
+              : `Streaming to command console · ${sentCount} frames sent`}
         </p>
         <button
           type="button"

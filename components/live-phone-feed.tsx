@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { Camera, ScanLine, Video, VideoOff, X } from 'lucide-react'
-import { IS_STATIC_EXPORT } from '@/lib/utils'
+import { IS_STATIC_EXPORT, asset } from '@/lib/utils'
 
 type Box = { x: number; y: number; width: number; height: number; score: number }
 type FeedStatus = 'connecting' | 'live' | 'no-signal'
@@ -13,7 +13,14 @@ type Props = {
 }
 
 const POLL_MS = 500
-const MEDIAPIPE_VERSION = '0.10.14'
+// Served by this app (see scripts/copy-mediapipe.mjs); the CDN is only a fallback.
+// Keep CDN_VERSION equal to the installed @mediapipe/tasks-vision version.
+const CDN_VERSION = '1.0.1'
+const LOCAL_WASM = asset('/mediapipe/wasm')
+const LOCAL_MODEL = asset('/mediapipe/blaze_face_short_range.tflite')
+const CDN_WASM = `https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@${CDN_VERSION}/wasm`
+const CDN_MODEL =
+  'https://storage.googleapis.com/mediapipe-models/face_detector/blaze_face_short_range/float16/1/blaze_face_short_range.tflite'
 
 export function LivePhoneFeed({ onFacesChange, onDetectorStatus }: Props) {
   const imgRef = useRef<HTMLImageElement>(null)
@@ -68,36 +75,48 @@ export function LivePhoneFeed({ onFacesChange, onDetectorStatus }: Props) {
       canvas.getContext('2d')?.drawImage(video, 0, 0, canvas.width, canvas.height)
       return new Promise((resolve) => canvas.toBlob(resolve, 'image/jpeg', 0.8))
     }
-    const res = await fetch('/api/cctv/frame?cameraId=phone-1', { cache: 'no-store' })
-    return res.ok ? res.blob() : null
+    const controller = new AbortController()
+    const timeout = setTimeout(() => controller.abort(), 5000)
+    try {
+      const res = await fetch('/api/cctv/frame?cameraId=phone-1', { cache: 'no-store', signal: controller.signal })
+      return res.status === 200 ? await res.blob() : null
+    } finally {
+      clearTimeout(timeout)
+    }
   }, [])
+
+  const polling = useRef(false)
 
   useEffect(() => {
     let cancelled = false
-    async function createDetector(FaceDetector: typeof import('@mediapipe/tasks-vision').FaceDetector, vision: unknown, delegate: 'GPU' | 'CPU') {
+    type Vision = typeof import('@mediapipe/tasks-vision')
+    async function createDetector(FaceDetector: Vision['FaceDetector'], vision: unknown, model: string, delegate: 'GPU' | 'CPU') {
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
       return FaceDetector.createFromOptions(vision as any, {
-        baseOptions: {
-          modelAssetPath:
-            'https://storage.googleapis.com/mediapipe-models/face_detector/blaze_face_short_range/float16/1/blaze_face_short_range.tflite',
-          delegate,
-        },
+        baseOptions: { modelAssetPath: model, delegate },
         runningMode: 'IMAGE',
       })
     }
 
+    async function load({ FaceDetector, FilesetResolver }: Vision, wasm: string, model: string) {
+      const vision = await FilesetResolver.forVisionTasks(wasm)
+      try {
+        return await createDetector(FaceDetector, vision, model, 'GPU')
+      } catch (gpuErr) {
+        console.warn('Face detector GPU delegate failed, retrying on CPU', gpuErr)
+        return createDetector(FaceDetector, vision, model, 'CPU')
+      }
+    }
+
     async function init() {
       try {
-        const { FaceDetector, FilesetResolver } = await import('@mediapipe/tasks-vision')
-        const vision = await FilesetResolver.forVisionTasks(
-          `https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@${MEDIAPIPE_VERSION}/wasm`,
-        )
+        const mediapipe = await import('@mediapipe/tasks-vision')
         let detector
         try {
-          detector = await createDetector(FaceDetector, vision, 'GPU')
-        } catch (gpuErr) {
-          console.warn('Face detector GPU delegate failed, retrying on CPU', gpuErr)
-          detector = await createDetector(FaceDetector, vision, 'CPU')
+          detector = await load(mediapipe, LOCAL_WASM, LOCAL_MODEL)
+        } catch (localErr) {
+          console.warn('Self-hosted face detector failed, falling back to CDN', localErr)
+          detector = await load(mediapipe, CDN_WASM, CDN_MODEL)
         }
         if (!cancelled) {
           detectorRef.current = detector
@@ -120,6 +139,8 @@ export function LivePhoneFeed({ onFacesChange, onDetectorStatus }: Props) {
   }, [detectorReady, detectorError, onDetectorStatus])
 
   const poll = useCallback(async () => {
+    if (polling.current) return
+    polling.current = true
     try {
       const blob = await readFrame()
       if (!blob) {
@@ -163,6 +184,8 @@ export function LivePhoneFeed({ onFacesChange, onDetectorStatus }: Props) {
       }
     } catch {
       setStatus('no-signal')
+    } finally {
+      polling.current = false
     }
   }, [onFacesChange, readFrame])
 
