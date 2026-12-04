@@ -1,25 +1,29 @@
 import { Analytics } from '@vercel/analytics/next'
 import type { Metadata, Viewport } from 'next'
-import { Inter, Hanken_Grotesk, JetBrains_Mono } from 'next/font/google'
+import localFont from 'next/font/local'
 import { SentinelProvider } from '@/components/sentinel-provider'
 import { DashboardShell } from '@/components/dashboard-shell'
 import { asset } from '@/lib/utils'
 import './globals.css'
 
-const inter = Inter({
-  subsets: ['latin'],
+// Fonts are bundled (app/fonts, OFL-1.1, from Fontsource) instead of fetched
+// from Google at build time, so builds work on hosts that can't reach Google
+// Fonts and offline. Variable fonts cover all the weights the UI uses.
+const inter = localFont({
+  src: './fonts/inter-latin-wght-normal.woff2',
+  weight: '100 900',
   variable: '--font-inter',
 })
 
-const hanken = Hanken_Grotesk({
-  subsets: ['latin'],
-  weight: ['400', '700', '800'],
+const hanken = localFont({
+  src: './fonts/hanken-grotesk-latin-wght-normal.woff2',
+  weight: '100 900',
   variable: '--font-hanken',
 })
 
-const jetbrains = JetBrains_Mono({
-  subsets: ['latin'],
-  weight: ['400', '500'],
+const jetbrains = localFont({
+  src: './fonts/jetbrains-mono-latin-wght-normal.woff2',
+  weight: '100 800',
   variable: '--font-mono',
 })
 
