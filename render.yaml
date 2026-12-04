@@ -1,0 +1,33 @@
+# Render Blueprint (free plan). Dashboard → New → Blueprint → this repo.
+# One web service only: CCTV frames and reports live in server memory.
+# The free plan sleeps after 15 min without traffic; the open officer console
+# polls every few seconds and .github/workflows/keep-awake.yml pings it too.
+# The free plan has no disk, so data resets when the service restarts.
+services:
+  - type: web
+    name: nirodh-sentinel
+    runtime: node
+    region: singapore
+    plan: free
+    buildCommand: npm ci && npm run build
+    startCommand: npm start
+    healthCheckPath: /api/health
+    autoDeploy: true
+    envVars:
+      - key: NODE_VERSION
+        value: "22"
+      - key: NEXT_TELEMETRY_DISABLED
+        value: "1"
+      - key: BETTER_AUTH_SECRET
+        generateValue: true
+      # Copy these five values from .env.local when Render asks for them.
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: VAPID_PUBLIC_KEY
+        sync: false
+      - key: VAPID_PRIVATE_KEY
+        sync: false
+      - key: VAPID_SUBJECT
+        sync: false
+      - key: NEXT_PUBLIC_VAPID_PUBLIC_KEY
+        sync: false
