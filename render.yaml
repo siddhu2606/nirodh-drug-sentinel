@@ -1,15 +1,17 @@
-# Render Blueprint (free plan, US West). Dashboard → New → Blueprint → this repo.
+# Render Blueprint (free plan). Dashboard → New → Blueprint → this repo.
 # One web service only: CCTV frames and reports live in server memory.
 # The free plan sleeps after 15 min without traffic; the open officer console
 # polls every few seconds and .github/workflows/keep-awake.yml pings it too.
 # The free plan has no disk, so data resets when the service restarts.
 services:
   - type: web
-    name: nirodh-sentinel-us
+    name: nirodh-sentinel
     runtime: node
-    # Not singapore: Gemini rejects calls from Render's Singapore servers
-    # ("User location is not supported for the API use", Dec 2026).
-    region: oregon
+    # Gemini rejects calls from Render's Singapore servers ("User location is
+    # not supported for the API use", Dec 2026), so the AI check falls back to
+    # the heuristic here. The expo server "nirodh-us" was created by hand in
+    # Oregon (a blueprint cannot change an existing service's region).
+    region: singapore
     plan: free
     buildCommand: npm ci && npm run build
     startCommand: npm start
