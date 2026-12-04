@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server'
 import { citizenReports } from '@/lib/reports-store'
 import { getFrame } from '@/lib/cctv-store'
+import { lastGeminiError } from '@/lib/fraud-check'
 
 export const dynamic = 'force-dynamic'
 
@@ -14,5 +15,6 @@ export async function GET() {
     phoneCameraLastFrameSecondsAgo: frame ? Math.round((Date.now() - frame.updatedAt) / 1000) : null,
     geminiConfigured: Boolean(process.env.GEMINI_API_KEY),
     pushConfigured: Boolean(process.env.VAPID_PRIVATE_KEY),
+    lastGeminiError,
   })
 }

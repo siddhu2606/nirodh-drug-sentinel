@@ -23,12 +23,19 @@ function takeAiBudget() {
   return true
 }
 
+/** Last Gemini failure (status + Google's message, never the key), shown by /api/health. */
+export let lastGeminiError: { at: string; model: string; status: number | null; message: string } | null = null
+function recordGeminiError(model: string, status: number | null, message: string) {
+  lastGeminiError = { at: new Date().toISOString(), model, status, message: message.slice(0, 200) }
+}
+
 export async function analyzeReportAuthenticity(params: {
   description: string
   imageBase64: string | null
   mimeType: string | null
 }): Promise<FraudAnalysis> {
-  const apiKey = process.env.GEMINI_API_KEY
+  // Tolerate copy-paste slips in the host's env settings (spaces, quotes).
+  const apiKey = process.env.GEMINI_API_KEY?.trim().replace(/^['"]|['"]$/g, '')
   if (!apiKey || !takeAiBudget()) return heuristicAnalysis(params.description)
 
   const prompt = `A citizen submitted this report to a public-safety tip line, alleging suspected drug activity or a related safety concern.\n\nReported description: "${params.description}"\n\nAssess plausibility only — do not judge guilt of any named party. Consider: does the description read like a genuine eyewitness account (specific, situational) versus vague/generic/spam text; if an image is attached, does it plausibly match a real-world eyewitness photo (versus a screenshot, stock image, meme, or unrelated content); any signs of low-effort or bad-faith submission. Respond with your verdict.`
@@ -96,11 +103,18 @@ export async function analyzeReportAuthenticity(params: {
         if (res.status === 400) res = await callGemini(model, false)
       } catch (err) {
         console.error(`[fraud-check] Gemini ${model} failed`, err)
+        recordGeminiError(model, null, err instanceof Error ? err.message : String(err))
         res = null
         continue
       }
       if (res.ok) break
-      console.error(`[fraud-check] Gemini ${model} HTTP ${res.status}: ${(await res.text()).slice(0, 300)}`)
+      const body = await res.text()
+      console.error(`[fraud-check] Gemini ${model} HTTP ${res.status}: ${body.slice(0, 300)}`)
+      let message = body
+      try {
+        message = JSON.parse(body).error?.message ?? body
+      } catch {}
+      recordGeminiError(model, res.status, message)
       const transient = res.status === 429 || res.status >= 500
       res = null
       if (!transient) break
