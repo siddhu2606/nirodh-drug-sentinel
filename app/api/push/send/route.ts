@@ -2,13 +2,29 @@ import { NextResponse } from 'next/server'
 import webpush from 'web-push'
 import { subscriptions, removeSubscription } from '@/lib/push-store'
 
-webpush.setVapidDetails(
-  process.env.VAPID_SUBJECT!,
-  process.env.VAPID_PUBLIC_KEY!,
-  process.env.VAPID_PRIVATE_KEY!,
-)
+// Configure VAPID on first use, not at module load: the keys are runtime env
+// vars and may be missing at build time (e.g. Docker builds), which would
+// otherwise fail the whole build.
+let vapidReady = false
+function ensureVapid() {
+  if (vapidReady) return null
+  const { VAPID_SUBJECT, VAPID_PUBLIC_KEY, VAPID_PRIVATE_KEY } = process.env
+  if (!VAPID_SUBJECT || !VAPID_PUBLIC_KEY || !VAPID_PRIVATE_KEY) return 'Push keys are not configured on the server.'
+  try {
+    webpush.setVapidDetails(VAPID_SUBJECT.trim(), VAPID_PUBLIC_KEY.trim(), VAPID_PRIVATE_KEY.trim())
+    vapidReady = true
+    return null
+  } catch (err) {
+    return err instanceof Error ? err.message : 'Invalid push configuration.'
+  }
+}
 
 export async function POST(request: Request) {
+  const vapidError = ensureVapid()
+  if (vapidError) {
+    console.error('[push] ' + vapidError)
+    return NextResponse.json({ sent: 0, total: subscriptions.size, error: vapidError }, { status: 503 })
+  }
   const { title, body, url } = await request.json()
   const payload = JSON.stringify({
     title: title || 'NIRODH ALERT',

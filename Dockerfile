@@ -14,4 +14,5 @@ WORKDIR /app
 ENV NODE_ENV=production NEXT_TELEMETRY_DISABLED=1 PORT=3000 HOSTNAME=0.0.0.0
 COPY --from=build /app ./
 EXPOSE 3000
-CMD ["node_modules/.bin/next", "start", "-p", "3000"]
+# Hosts like Render set PORT; default to 3000 elsewhere.
+CMD ["sh", "-c", "exec node_modules/.bin/next start -p ${PORT:-3000}"]
