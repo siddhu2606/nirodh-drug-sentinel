@@ -12,7 +12,9 @@ type Props = {
   onDetectorStatus?: (status: { ready: boolean; error: string | null }) => void
 }
 
-const POLL_MS = 500
+// Pause between reads of this device's own camera, and after a failed read.
+const LOCAL_FRAME_MS = 150
+const RETRY_MS = 700
 // Served by this app (see scripts/copy-mediapipe.mjs); the CDN is only a fallback.
 // Keep CDN_VERSION equal to the installed @mediapipe/tasks-vision version.
 const CDN_VERSION = '1.0.1'
@@ -65,7 +67,11 @@ export function LivePhoneFeed({ onFacesChange, onDetectorStatus }: Props) {
 
   useEffect(() => stopLocalCam, [stopLocalCam])
 
-  const readFrame = useCallback(async (): Promise<Blob | null> => {
+  // x-updated-at of the last frame shown: the server holds the next request
+  // until a newer frame exists, so frames arrive as soon as the phone sends them.
+  const lastFrameAt = useRef(0)
+
+  const readFrame = useCallback(async (): Promise<Blob | 'same' | null> => {
     const video = localVideoRef.current
     if (video) {
       if (!video.videoWidth) return null
@@ -76,10 +82,16 @@ export function LivePhoneFeed({ onFacesChange, onDetectorStatus }: Props) {
       return new Promise((resolve) => canvas.toBlob(resolve, 'image/jpeg', 0.8))
     }
     const controller = new AbortController()
-    const timeout = setTimeout(() => controller.abort(), 5000)
+    const timeout = setTimeout(() => controller.abort(), 12000)
     try {
-      const res = await fetch('/api/cctv/frame?cameraId=phone-1', { cache: 'no-store', signal: controller.signal })
-      return res.status === 200 ? await res.blob() : null
+      const res = await fetch(`/api/cctv/frame?cameraId=phone-1&after=${lastFrameAt.current}`, {
+        cache: 'no-store',
+        signal: controller.signal,
+      })
+      if (res.status === 202) return 'same'
+      if (res.status !== 200) return null
+      lastFrameAt.current = Number(res.headers.get('x-updated-at')) || 0
+      return await res.blob()
     } finally {
       clearTimeout(timeout)
     }
@@ -138,24 +150,25 @@ export function LivePhoneFeed({ onFacesChange, onDetectorStatus }: Props) {
     onDetectorStatus?.({ ready: detectorReady, error: detectorError })
   }, [detectorReady, detectorError, onDetectorStatus])
 
-  const poll = useCallback(async () => {
-    if (polling.current) return
+  const poll = useCallback(async (): Promise<'frame' | 'same' | 'none'> => {
+    if (polling.current) return 'none'
     polling.current = true
     try {
       const blob = await readFrame()
+      if (blob === 'same') return 'same'
       if (!blob) {
         if (!localVideoRef.current) {
           setStatus('no-signal')
           setBoxes([])
           onFacesChange(0)
         }
-        return
+        return 'none'
       }
       const url = URL.createObjectURL(blob)
       const img = imgRef.current
       if (!img) {
         URL.revokeObjectURL(url)
-        return
+        return 'none'
       }
       await new Promise<void>((resolve, reject) => {
         img.onload = () => resolve()
@@ -182,17 +195,29 @@ export function LivePhoneFeed({ onFacesChange, onDetectorStatus }: Props) {
         setBoxes(nextBoxes)
         onFacesChange(nextBoxes.length)
       }
+      return 'frame'
     } catch {
       setStatus('no-signal')
+      return 'none'
     } finally {
       polling.current = false
     }
   }, [onFacesChange, readFrame])
 
+  // Read frames back to back: each request returns as soon as a new frame exists.
   useEffect(() => {
-    poll()
-    const timer = setInterval(poll, POLL_MS)
-    return () => clearInterval(timer)
+    let stopped = false
+    ;(async () => {
+      while (!stopped) {
+        const result = await poll()
+        if (stopped) break
+        const wait = localVideoRef.current ? LOCAL_FRAME_MS : result === 'frame' ? 0 : result === 'same' ? 50 : RETRY_MS
+        if (wait) await new Promise((resolve) => setTimeout(resolve, wait))
+      }
+    })()
+    return () => {
+      stopped = true
+    }
   }, [poll])
 
   return (

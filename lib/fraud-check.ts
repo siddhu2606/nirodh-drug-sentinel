@@ -104,8 +104,10 @@ export async function analyzeReportAuthenticity(params: {
       } catch (err) {
         console.error(`[fraud-check] Gemini ${model} failed`, err)
         recordGeminiError(model, null, err instanceof Error ? err.message : String(err))
+        // A timeout or network failure would hit the next model too: give up
+        // now so a report never waits more than one timeout.
         res = null
-        continue
+        break
       }
       if (res.ok) break
       const body = await res.text()

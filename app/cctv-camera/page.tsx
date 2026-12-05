@@ -4,10 +4,13 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { RefreshCcw, ShieldCheck, Video, VideoOff } from 'lucide-react'
 
 const CAMERA_ID = 'phone-1'
-const SEND_INTERVAL_MS = 500
-// Downscale before upload so frames stay small (~30-50 KB) on mobile data.
+// Send frames back to back (up to two uploads in flight, at most one new
+// frame every MIN_GAP_MS) instead of on a fixed timer, to keep delay low.
+const MIN_GAP_MS = 120
+const MAX_IN_FLIGHT = 2
+// Downscale before upload so frames stay small (~30-40 KB) on mobile data.
 const MAX_FRAME_WIDTH = 640
-const JPEG_QUALITY = 0.65
+const JPEG_QUALITY = 0.6
 
 export default function CctvCameraPage() {
   const videoRef = useRef<HTMLVideoElement>(null)
@@ -98,25 +101,29 @@ export default function CctvCameraPage() {
     const ctx = canvas.getContext('2d')
     if (!ctx) return
 
-    // Only one upload at a time: on a slow link frames are skipped instead of
-    // queueing up, so the console always shows the latest picture.
-    let inFlight = false
+    // At most MAX_IN_FLIGHT uploads at a time: on a slow link frames are
+    // skipped instead of queueing up, so the console shows the latest picture.
+    let inFlight = 0
+    let lastCapture = 0
     let failures = 0
     const timer = setInterval(() => {
-      if (inFlight || !video.videoWidth) return
+      const capturedAt = Date.now()
+      if (inFlight >= MAX_IN_FLIGHT || !video.videoWidth || capturedAt - lastCapture < MIN_GAP_MS) return
+      lastCapture = capturedAt
       const scale = Math.min(1, MAX_FRAME_WIDTH / video.videoWidth)
       canvas.width = Math.round(video.videoWidth * scale)
       canvas.height = Math.round(video.videoHeight * scale)
       ctx.drawImage(video, 0, 0, canvas.width, canvas.height)
-      inFlight = true
+      inFlight += 1
       canvas.toBlob(
         (blob) => {
           if (!blob) {
-            inFlight = false
+            inFlight -= 1
             return
           }
           const form = new FormData()
           form.append('cameraId', CAMERA_ID)
+          form.append('capturedAt', String(capturedAt))
           form.append('frame', blob, 'frame.jpg')
           const controller = new AbortController()
           const timeout = setTimeout(() => controller.abort(), 8000)
@@ -133,13 +140,13 @@ export default function CctvCameraPage() {
             })
             .finally(() => {
               clearTimeout(timeout)
-              inFlight = false
+              inFlight -= 1
             })
         },
         'image/jpeg',
         JPEG_QUALITY,
       )
-    }, SEND_INTERVAL_MS)
+    }, 40)
 
     return () => clearInterval(timer)
   }, [status])

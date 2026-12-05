@@ -146,7 +146,11 @@ async function getFrame(url: URL) {
   const cameraId = url.searchParams.get('cameraId') ?? 'phone-1'
   const frame = await tx<StoredFrame | undefined>(FRAMES, 'readonly', (s) => s.get(cameraId))
   if (!frame || Date.now() - frame.updatedAt > FRAME_STALE_MS) return new Response(null, { status: 204 })
-  return new Response(frame.blob, { headers: { 'content-type': frame.blob.type || 'image/jpeg' } })
+  const after = Number(url.searchParams.get('after') ?? -1)
+  if (frame.updatedAt <= after) return new Response(null, { status: 202 })
+  return new Response(frame.blob, {
+    headers: { 'content-type': frame.blob.type || 'image/jpeg', 'x-updated-at': String(frame.updatedAt) },
+  })
 }
 
 // Without a push server, a broadcast is shown as a notification on this device.
