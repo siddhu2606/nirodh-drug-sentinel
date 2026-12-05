@@ -94,7 +94,7 @@ export default function CctvPage() {
         <header className="flex flex-wrap items-center justify-between gap-3 border-b border-outline/40 pb-3">
           <div className="flex items-center gap-3">
             <div className="flex h-9 w-9 items-center justify-center rounded border border-tertiary-fixed-dim/40 bg-tertiary/15"><ShieldCheck className="h-5 w-5 text-tertiary-fixed-dim" aria-hidden /></div>
-            <div><p className="font-label-caps text-label-caps text-tertiary-fixed-dim">NIRODH COMMAND / CCTV</p><h1 className="font-title-md text-title-md">Officer Portal <span className="ml-2 text-xs font-normal text-inverse-on-surface/60">System status: active</span></h1></div>
+            <div><p className="font-label-caps text-label-caps text-tertiary-fixed-dim">NIRODHAK COMMAND / CCTV</p><h1 className="font-title-md text-title-md">Officer Portal <span className="ml-2 text-xs font-normal text-inverse-on-surface/60">System status: active</span></h1></div>
           </div>
           <div className="hidden min-w-72 items-center gap-2 rounded border border-outline/50 bg-inverse-surface/80 px-3 py-2 text-xs text-inverse-on-surface/65 md:flex"><Search className="h-4 w-4" aria-hidden /><span>Search plates, IDs, location</span><span className="ml-auto rounded bg-inverse-on-surface/10 px-1.5 py-0.5">⌘K</span></div>
           <span className="flex items-center gap-2 rounded-full border border-error/40 bg-error/15 px-3 py-1 font-label-caps text-[10px] text-error"><span className="h-2 w-2 animate-pulse rounded-full bg-error" /> LIVE FEED ON</span>

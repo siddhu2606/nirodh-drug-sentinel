@@ -28,7 +28,7 @@ const jetbrains = localFont({
 })
 
 export const metadata: Metadata = {
-  title: 'NIRODH: DRUG SENTINEL — Command Console',
+  title: 'NIRODHAK: DRUG SENTINEL — Command Console',
   description:
     'Operational intelligence command console for drug-threat monitoring, live CCTV review, and analyst-led response.',
   generator: 'v0.app',

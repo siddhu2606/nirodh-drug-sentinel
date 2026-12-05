@@ -26,7 +26,7 @@ const narratives: Record<string, string[]> = {
 }
 
 const genericNarrative = [
-  'This report consolidates operational intelligence gathered by the NIRODH command console during the reporting period.',
+  'This report consolidates operational intelligence gathered by the NIRODHAK command console during the reporting period.',
   'Findings are cross-referenced against the predictive corridor model and rural district hotspot data for Maharashtra.',
   'This is a demo-environment report generated for demonstration purposes only and does not represent a real case file.',
 ]
@@ -41,7 +41,7 @@ export async function downloadReportPdf(report: Report) {
   doc.setFont('helvetica', 'bold')
   doc.setFontSize(10)
   doc.setTextColor(51, 79, 66)
-  doc.text('NIRODH: DRUG SENTINEL — OFFICIAL CASE REPORT', margin, y)
+  doc.text('NIRODHAK: DRUG SENTINEL — OFFICIAL CASE REPORT', margin, y)
   y += 10
   doc.setDrawColor(51, 79, 66)
   doc.line(margin, y, margin + width, y)

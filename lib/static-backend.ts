@@ -163,8 +163,8 @@ async function sendLocalAlert(request: Request) {
     tag: 'nirodh-dispatch',
     data: { url: url || '/alerts' },
   }
-  if (registration) await registration.showNotification(title || 'NIRODH ALERT', options)
-  else new Notification(title || 'NIRODH ALERT', options)
+  if (registration) await registration.showNotification(title || 'NIRODHAK ALERT', options)
+  else new Notification(title || 'NIRODHAK ALERT', options)
   return json({ sent: 1, total: 1 })
 }
 
@@ -203,7 +203,7 @@ function installStaticBackend() {
     try {
       return await handle(new Request(input, init), path.replace(/\/$/, ''))
     } catch (err) {
-      console.error('[NIRODH static backend]', err)
+      console.error('[NIRODHAK static backend]', err)
       return json({ error: err instanceof Error ? err.message : 'Request failed' }, 500)
     }
   }

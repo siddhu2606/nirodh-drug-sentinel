@@ -16,7 +16,7 @@ export function TopNav() {
     <header className="fixed top-0 left-0 right-0 md:left-64 h-16 z-50 bg-surface border-b border-outline-variant flex justify-between items-center px-margin-mobile md:px-margin-desktop gap-4">
       <div className="flex items-center gap-4">
         <button type="button" aria-label="Open navigation" onClick={() => setMobileNavOpen(true)} className="md:hidden p-2 rounded text-on-surface-variant hover:bg-surface-container-high"><Menu className="h-5 w-5" aria-hidden /></button>
-        <div className="flex items-center gap-2 text-title-md font-title-md font-extrabold tracking-tighter text-primary"><Shield className="h-5 w-5" aria-hidden /><span className="hidden sm:inline">NIRODH: DRUG SENTINEL</span></div>
+        <div className="flex items-center gap-2 text-title-md font-title-md font-extrabold tracking-tighter text-primary"><Shield className="h-5 w-5" aria-hidden /><span className="hidden sm:inline">NIRODHAK: DRUG SENTINEL</span></div>
       </div>
       <div className="flex items-center bg-surface-container-low rounded border border-outline-variant px-3 py-1.5 w-40 sm:w-64 md:w-96">
         <Search className="h-4 w-4 text-on-surface-variant mr-2 shrink-0" aria-hidden />

@@ -152,7 +152,7 @@ export default function CctvCameraPage() {
       <div className="absolute inset-x-0 top-0 flex items-center justify-between gap-3 bg-gradient-to-b from-black/80 to-transparent p-4">
         <div className="flex items-center gap-2 text-sm font-semibold">
           <ShieldCheck className="h-5 w-5 text-primary" aria-hidden />
-          NIRODH · Field Camera
+          NIRODHAK · Field Camera
         </div>
         {status === 'live' && (
           <span className="flex items-center gap-2 rounded-full bg-error/90 px-3 py-1 text-xs font-bold">

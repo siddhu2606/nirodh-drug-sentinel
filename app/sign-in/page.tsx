@@ -11,7 +11,7 @@ export default function SignInPage() {
           <div>
             <p className="font-code-snippet text-code-snippet text-primary">SECURE ACCESS GATE</p>
             <h1 className="mt-2 font-headline-lg text-headline-lg text-on-surface">Officer authentication</h1>
-            <p className="mt-2 text-body-sm text-on-surface-variant">NIRODH: DRUG SENTINEL command console</p>
+            <p className="mt-2 text-body-sm text-on-surface-variant">NIRODHAK: DRUG SENTINEL command console</p>
           </div>
         </div>
         <div className="mb-7 grid grid-cols-2 gap-3" aria-label="Choose dashboard">

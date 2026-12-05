@@ -1,4 +1,4 @@
-# NIRODH: Drug Sentinel
+# NIRODHAK: Drug Sentinel
 
 A public-safety intelligence platform prototype with two workspaces — a **Citizen Dashboard** for reporting incidents and viewing public safety updates, and an **Officer Command Console** for live CCTV monitoring, predictive mapping, report triage, and alert broadcasting.
 

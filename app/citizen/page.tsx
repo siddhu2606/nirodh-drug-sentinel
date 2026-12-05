@@ -100,13 +100,13 @@ export default function CitizenPage() {
     <main className="min-h-svh bg-background text-on-surface">
       <header className="border-b border-outline-variant bg-surface px-6 py-5 md:px-10">
         <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4">
-          <div className="flex items-center gap-3"><ShieldCheck className="h-6 w-6 text-primary" aria-hidden /><div><p className="font-label-caps text-label-caps text-primary">NIRODH: DRUG SENTINEL</p><p className="text-sm text-on-surface-variant">Citizen safety desk</p></div></div>
+          <div className="flex items-center gap-3"><ShieldCheck className="h-6 w-6 text-primary" aria-hidden /><div><p className="font-label-caps text-label-caps text-primary">NIRODHAK: DRUG SENTINEL</p><p className="text-sm text-on-surface-variant">Citizen safety desk</p></div></div>
           <Link href="/sign-in" className="font-label-caps text-label-caps text-primary hover:underline">Officer console <ArrowRight className="ml-1 inline h-4 w-4" aria-hidden /></Link>
         </div>
       </header>
 
       <div className="mx-auto max-w-6xl space-y-8 px-6 py-8 md:px-10 md:py-10">
-        <section className="max-w-3xl"><p className="font-label-caps text-label-caps text-primary">PUBLIC SAFETY UPDATES</p><h1 className="mt-2 font-headline-lg text-headline-lg text-on-surface">Stay informed. Report safely.</h1><p className="mt-3 max-w-2xl text-body-md leading-relaxed text-on-surface-variant">Review the latest community safety signals and share photo or video evidence with NIRODH analysts. Do not approach suspicious activity or put yourself at risk.</p></section>
+        <section className="max-w-3xl"><p className="font-label-caps text-label-caps text-primary">PUBLIC SAFETY UPDATES</p><h1 className="mt-2 font-headline-lg text-headline-lg text-on-surface">Stay informed. Report safely.</h1><p className="mt-3 max-w-2xl text-body-md leading-relaxed text-on-surface-variant">Review the latest community safety signals and share photo or video evidence with NIRODHAK analysts. Do not approach suspicious activity or put yourself at risk.</p></section>
 
         <section className="grid gap-5 lg:grid-cols-[1.25fr_0.75fr]">
           <div className="space-y-5">

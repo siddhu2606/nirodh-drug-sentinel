@@ -1,4 +1,4 @@
-# NIRODH expo backup: runs the full server on this laptop and publishes it
+# NIRODHAK expo backup: runs the full server on this laptop and publishes it
 # through a free Cloudflare quick tunnel (HTTPS, so phone cameras work).
 # Usage (PowerShell, from the repo folder):  .\scripts\expo-backup.ps1 [-Rebuild]
 # It reuses the last build (building needs internet for fonts); pass -Rebuild
@@ -45,7 +45,7 @@ try {
   if (-not $url) { throw "Tunnel did not start. See $tunnelLog" }
 
   Write-Host ''
-  Write-Host '  NIRODH backup is LIVE' -ForegroundColor Green
+  Write-Host '  NIRODHAK backup is LIVE' -ForegroundColor Green
   Write-Host "  Main link         : $url"
   Write-Host "  Phone CCTV camera : $url/cctv-camera"
   Write-Host "  Health            : $url/api/health"

@@ -3,12 +3,12 @@ const BASE = new URL(self.registration.scope).pathname.replace(/\/$/, '')
 const withBase = (path) => (path.startsWith('/') && !path.startsWith(BASE + '/') ? BASE + path : path)
 
 self.addEventListener('push', (event) => {
-  let data = { title: 'NIRODH ALERT', body: 'Emergency dispatch received.' }
+  let data = { title: 'NIRODHAK ALERT', body: 'Emergency dispatch received.' }
   if (event.data) {
     try {
       data = event.data.json()
     } catch {
-      data = { title: 'NIRODH ALERT', body: event.data.text() }
+      data = { title: 'NIRODHAK ALERT', body: event.data.text() }
     }
   }
 

@@ -52,7 +52,7 @@ function NavContent() {
     <>
       <div className="px-gutter pb-8 pt-4">
         <h2 className="font-headline-lg text-headline-lg text-primary tracking-tighter">
-          NIRODH: DRUG SENTINEL
+          NIRODHAK: DRUG SENTINEL
         </h2>
         <p className="font-code-snippet text-code-snippet text-on-surface-variant mt-2">
           Unit: Delta-9

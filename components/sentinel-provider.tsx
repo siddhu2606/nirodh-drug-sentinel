@@ -131,7 +131,7 @@ export function SentinelProvider({ children }: { children: React.ReactNode }) {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
-        title: 'NIRODH — EMERGENCY DISPATCH',
+        title: 'NIRODHAK — EMERGENCY DISPATCH',
         body: message,
         url: '/alerts',
       }),

@@ -27,7 +27,7 @@ export async function POST(request: Request) {
   }
   const { title, body, url } = await request.json()
   const payload = JSON.stringify({
-    title: title || 'NIRODH ALERT',
+    title: title || 'NIRODHAK ALERT',
     body: body || 'Emergency dispatch received.',
     url: url || '/alerts',
   })
